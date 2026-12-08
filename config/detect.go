@@ -267,6 +267,9 @@ var shellWhich = func(shell, binary string) ([]byte, error) {
 	return exec.Command(shell, "-lic", "which "+binary).Output()
 }
 
+// LookPath finds a binary by name the same way agent auto-detection does.
+func LookPath(binary string) (string, error) { return lookPath(binary) }
+
 // lookPath finds a binary by name. It first tries exec.LookPath (fast, uses
 // current PATH). If that fails, it falls back to resolving via a login shell
 // which sources the user's profile (~/.zshrc, ~/.bashrc) — this picks up

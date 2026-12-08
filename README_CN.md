@@ -293,6 +293,20 @@ weclaw 为此做了几件事：
 
 `quiet_hours` 设为 `"off"` 表示不避开夜间。
 
+**Claude 额度预热**（可选，不写这一段就不启用）。Claude 订阅的 5 小时额度窗口从当次第一条消息开始计时，所以在固定时间发一次消息，就能决定它何时重置：09:00 发一次，约 14:00 重置。到了 `times` 里的每个时间，bridge 用小模型执行一次 `claude -p Hi`，并关掉所有自定义内容（`--safe-mode`：不加载 CLAUDE.md、插件、Skill、hooks、MCP；不带内置工具；系统提示只有一句；不写会话记录），约 800 个输入 token，不会像正常会话那样带上一大堆上下文。bridge 每分钟重读一次这段配置，改完不用重启。
+
+```json
+{
+  "warmup": {
+    "times": ["09:00"],
+    "timezone": "Asia/Shanghai",
+    "model": "haiku"
+  }
+}
+```
+
+`timezone` 不写时沿用 `reminder.timezone`，再不写为 Asia/Shanghai；`model` 默认 `haiku`；服务的 PATH 里找不到 `claude` 时用 `command` 指定路径；`"enabled": false` 暂停。到点时 Mac 在睡眠，唤醒后 30 分钟内仍会补发；再晚就跳过这一次，免得太晚触发把重置时间往后推。调用失败会在这 30 分钟内每 5 分钟重试。每次调用在日志里记一行 `[warmup]`，带 token 数。调用时不传 `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN`，确保走的是订阅登录。
+
 环境变量：
 
 - `WECLAW_DEFAULT_AGENT` — 覆盖默认 Agent

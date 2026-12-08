@@ -2,6 +2,11 @@
 
 本仓库自 v0.9.0 起独立维护，不再跟随 [fastclaw-ai/weclaw](https://github.com/fastclaw-ai/weclaw)。更早的版本见上游。
 
+## v0.11.0 — 2026-12-08
+
+### 新增
+- Claude 额度预热：在配置的时间（如每天 09:00）用 haiku 发一句 Hi，让订阅的 5 小时额度窗口从那时开始算，到点重置。调用关掉 CLAUDE.md、插件、Skill、hooks、MCP 和内置工具，约 800 个输入 token。配置项 `warmup`（`times` / `timezone` / `model` / `command` / `enabled`），每分钟重读，改完不用重启；Mac 睡眠错过时 30 分钟内补发，失败每 5 分钟重试
+
 ## v0.10.1 — 2026-11-21
 
 ### 新增

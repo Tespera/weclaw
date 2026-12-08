@@ -293,6 +293,20 @@ The window reminder can be tuned in the config (defaults shown; the whole block 
 
 Set `quiet_hours` to `"off"` to remind at night too.
 
+**Claude usage-window warmup** (optional, off unless the block exists). A Claude subscription's 5-hour usage window starts at your first message, so a call at a fixed time decides when it resets: a call at 09:00 resets around 14:00. At each time in `times`, the bridge runs `claude -p Hi` on a small model with every customization off (`--safe-mode`: no CLAUDE.md, plugins, skills, hooks or MCP servers; no built-in tools; a one-line system prompt; nothing saved to session history). That is roughly 800 input tokens instead of a full session's context. The bridge re-reads this block every minute, so edits take effect without a restart.
+
+```json
+{
+  "warmup": {
+    "times": ["09:00"],
+    "timezone": "Asia/Shanghai",
+    "model": "haiku"
+  }
+}
+```
+
+`timezone` defaults to `reminder.timezone`, then Asia/Shanghai; `model` defaults to `haiku`; `command` sets the `claude` CLI path if it is not on the service's PATH; `"enabled": false` pauses it. If the Mac is asleep at that time, the call is made on wake within 30 minutes; later than that the slot is skipped, so a late call does not push the reset back. A failed call is retried every 5 minutes within the same 30 minutes. Each call is logged as a `[warmup]` line with its token count. `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` are not passed on, so the call always uses the subscription login.
+
 Environment variables:
 
 - `WECLAW_DEFAULT_AGENT`: override the default agent

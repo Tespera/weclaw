@@ -19,6 +19,7 @@ import (
 	"weclaw/config"
 	"weclaw/ilink"
 	"weclaw/messaging"
+	"weclaw/warmup"
 )
 
 var (
@@ -203,6 +204,9 @@ func runStart(cmd *cobra.Command, args []string) error {
 	apiServer := api.NewServer(clients, apiAddr)
 	apiServer.Store = store
 	go handler.RunMaintenance(ctx, clients)
+	// Daily Claude usage-window warmup; reads the config's "warmup" section
+	// every minute, so schedule edits apply without a restart.
+	go warmup.NewRunner(filepath.Join(weclawDir(), "state")).Run(ctx)
 	go func() {
 		if err := apiServer.Run(ctx); err != nil {
 			log.Printf("API server error: %v", err)

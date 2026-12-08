@@ -15,6 +15,19 @@ type Config struct {
 	SaveDir      string                 `json:"save_dir,omitempty"`
 	Agents       map[string]AgentConfig `json:"agents"`
 	Reminder     *ReminderConfig        `json:"reminder,omitempty"`
+	Warmup       *WarmupConfig          `json:"warmup,omitempty"`
+}
+
+// WarmupConfig schedules a tiny Claude Code call ("Hi" to a small model with
+// every customization off) at fixed times, so the subscription's 5-hour usage
+// window starts then. Absent = off. The bridge re-reads this section every
+// minute, so edits take effect without a restart.
+type WarmupConfig struct {
+	Enabled  *bool    `json:"enabled,omitempty"`  // default true when the section exists
+	Times    []string `json:"times"`              // "HH:MM" local times, e.g. ["09:00"]
+	Timezone string   `json:"timezone,omitempty"` // IANA name; default: reminder.timezone, then Asia/Shanghai
+	Model    string   `json:"model,omitempty"`    // default "haiku"
+	Command  string   `json:"command,omitempty"`  // claude CLI path; default: found on PATH
 }
 
 // ReminderConfig controls the message sent before WeChat's ~24h push window
